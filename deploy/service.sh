@@ -1,8 +1,17 @@
 #!/bin/bash
-# yum -y install wget && wget https://raw.githubusercontent.com/xnx3/translate/refs/heads/master/deploy/service_install.sh -O ~/install.sh && chmod -R 777 ~/install.sh && sh ~/install.sh
+# yum -y install wget && wget https://raw.githubusercontent.com/xnx3/translate/refs/heads/master/deploy/service.sh -O ~/install.sh && bash ~/install.sh
 #
 
+ARCH=$(uname -m)
+if [ "$ARCH" != "x86_64" ]; then
+    echo "当前 CPU 架构为 $ARCH，安装包仅支持 x86_64。" >&2
+    exit 1
+fi
+
 yum -y install unzip
+if ! command -v tar >/dev/null || ! command -v xz >/dev/null; then
+    yum -y install tar xz || exit 1
+fi
 
 
 # 校验down.zvo.cn下载源的通畅
@@ -17,35 +26,20 @@ service nscd restart
 wget https://gitee.com/HuaweiCloudDeveloper/huaweicloud-solution-build-wangmarketcms/raw/master/shell/redis_no_install.sh -O ~/redis.sh && chmod -R 777 ~/redis.sh &&  sh ~/redis.sh
 rm -rf ~/redis.sh
 
-# 准备下载JRE8，构建目录
-mkdir /mnt 
-mkdir /mnt/service
-mkdir /mnt/service/bin
-mkdir /mnt/service/bin/jre8
-
-# 根据不同的架构下载不同的tcdn应用包
-ARCH=$(uname -m)
-if [ "$ARCH" == "x86_64" ]; then
-    echo "当前 CPU 架构为 x86_64 正在下载 x86_64 的tcdn应用"
-    wget http://down.zvo.cn/translate/translate.service/linux_x86_64/translate.service -O /mnt/service/bin/translate.service
-    wget http://down.zvo.cn/centos/jre8.zip -O /mnt/service/bin/jre8/jre8.zip
-elif [[ "$ARCH" == arm* || "$ARCH" == aarch64 ]]; then
-    #echo "当前 CPU 架构为 ARM 正在下载 arm64 的 tcdn应用"
-    #wget http://down.zvo.cn/translate/translate.service/linux_arm64/translate.service -O /mnt/service/bin/translate.service
-    echo "注意，当前 CPU 架构为 ARM ，请选择 x86_64 架构的CPU。当前安装终止 : $ARCH"
-    exit 1
-else
-    echo "注意，未知的 CPU 架构 ，安装终止 : $ARCH"
+# 在程序目录下临时解包。下载或解包失败时保留已有程序，成功后在同一文件系统内替换。
+mkdir -p /mnt/service/bin || exit 1
+install_dir=$(mktemp -d /mnt/service/bin/.install.XXXXXX) || exit 1
+trap 'rm -rf -- "$install_dir"' EXIT
+archive="$install_dir/translate-service-linux-x86_64.tar.xz"
+binary="$install_dir/bin/translate.service"
+echo "正在下载 x86_64 版 translate.service"
+if ! wget -O "$archive" https://down.zvo.cn/translate/translate.service/linux_x86_64/translate-service-linux-x86_64.tar.xz ||
+   ! tar -xJf "$archive" -C "$install_dir" bin/translate.service ||
+   ! test -s "$binary" || ! chmod 0755 "$binary" ||
+   ! mv -fT -- "$binary" /mnt/service/bin/translate.service; then
+    echo "translate.service 安装失败，请检查下载和解包结果。" >&2
     exit 1
 fi
-
-# jre
-cd /mnt/service/bin/jre8
-unzip jre8.zip
-chmod -R 777 /mnt/service/bin/jre8
-rm -rf /mnt/service/bin/jre8/jre8.zip
-# 应用
-chmod -R 777 /mnt/service/bin/translate.service
 
 # 初始化目录
 mkdir /mnt/service/logs/

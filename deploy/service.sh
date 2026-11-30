@@ -1,5 +1,6 @@
 #!/bin/bash
-# yum -y install wget && wget https://raw.githubusercontent.com/xnx3/translate/refs/heads/master/deploy/service.sh -O ~/install.sh && bash ~/install.sh
+# 以 root 权限执行以下命令，系统需已安装 wget。
+# wget https://raw.githubusercontent.com/xnx3/translate/refs/heads/master/deploy/service.sh -O ~/install.sh && bash ~/install.sh
 #
 
 ARCH=$(uname -m)
@@ -8,23 +9,31 @@ if [ "$ARCH" != "x86_64" ]; then
     exit 1
 fi
 
-yum -y install unzip
-if ! command -v tar >/dev/null || ! command -v xz >/dev/null; then
-    yum -y install tar xz || exit 1
+. /etc/os-release
+if [ "$ID" = ubuntu ]; then
+    # Ubuntu 使用发行版提供的 Redis。dmidecode 用于读取机器码。
+    if [ ! -d /run/systemd/system ]; then
+        echo "请在运行 systemd 的 Ubuntu 系统中执行安装脚本。" >&2
+        exit 1
+    fi
+    apt-get update && apt-get install -y ca-certificates wget tar xz-utils dmidecode redis-server || exit 1
+    systemctl enable --now redis-server.service || exit 1
+else
+    yum -y install unzip
+    if ! command -v tar >/dev/null || ! command -v xz >/dev/null; then
+        yum -y install tar xz || exit 1
+    fi
+
+    # 校验 down.zvo.cn 下载源，沿用 CentOS 的 DNS 和 Redis 安装方式。
+    sed -i '/[[:space:]]down\.zvo\.cn$/d' /etc/hosts
+    wget https://gitee.com/HuaweiCloudDeveloper/huaweicloud-solution-build-wangmarketcms/raw/master/shell/hosts.sh -O ~/hosts.sh && chmod -R 777 ~/hosts.sh && sh ~/hosts.sh
+    rm -rf ~/hosts.sh
+    yum -y install nscd
+    service nscd restart
+
+    wget https://gitee.com/HuaweiCloudDeveloper/huaweicloud-solution-build-wangmarketcms/raw/master/shell/redis_no_install.sh -O ~/redis.sh && chmod -R 777 ~/redis.sh && sh ~/redis.sh
+    rm -rf ~/redis.sh
 fi
-
-
-# 校验down.zvo.cn下载源的通畅
-# 先删除所有 down.zvo.cn 的条目
-sed -i '/[[:space:]]down\.zvo\.cn$/d' /etc/hosts
-wget https://gitee.com/HuaweiCloudDeveloper/huaweicloud-solution-build-wangmarketcms/raw/master/shell/hosts.sh -O ~/hosts.sh && chmod -R 777 ~/hosts.sh &&  sh ~/hosts.sh
-rm -rf ~/hosts.sh
-yum -y install nscd
-service nscd restart
-
-# 安装 redis
-wget https://gitee.com/HuaweiCloudDeveloper/huaweicloud-solution-build-wangmarketcms/raw/master/shell/redis_no_install.sh -O ~/redis.sh && chmod -R 777 ~/redis.sh &&  sh ~/redis.sh
-rm -rf ~/redis.sh
 
 # 在程序目录下临时解包。下载或解包失败时保留已有程序，成功后在同一文件系统内替换。
 mkdir -p /mnt/service/bin || exit 1
@@ -42,16 +51,38 @@ if ! wget -O "$archive" https://down.zvo.cn/translate/translate.service/linux_x8
 fi
 
 # 初始化目录
-mkdir /mnt/service/logs/
-mkdir /mnt/service/cache/
+mkdir -p /mnt/service/logs /mnt/service/cache || exit 1
 
 # 配置文件
-wget http://down.zvo.cn/translate/translate.service/config.properties -O /mnt/service/config.properties
-wget http://down.zvo.cn/translate/translate.service/domain.json -O /mnt/service/domain.json
+wget https://down.zvo.cn/translate/translate.service/config.properties -O /mnt/service/config.properties || exit 1
+wget https://down.zvo.cn/translate/translate.service/domain.json -O /mnt/service/domain.json || exit 1
 
 # ip2region.xdb
 # 已经不带服务端判定地址能力了，有浏览器来获取用户所使用的语言。只有开源版本暂时保留着这个，以适配非常老旧的版本进行兼容
 #wget http://down.zvo.cn/translate/translate.service/ip2region.xdb -O /mnt/service/bin/ip2region.xdb
+
+if [ "$ID" = ubuntu ]; then
+    # systemd 直接管理前台 ELF 进程，使用系统权限读取机器码并监听默认的 80 端口。
+    cat > /etc/systemd/system/translate.service <<'EOF' || exit 1
+[Unit]
+Description=Translate Service
+Wants=redis-server.service
+After=network.target redis-server.service
+
+[Service]
+WorkingDirectory=/mnt/service
+ExecStart=/mnt/service/bin/translate.service
+Restart=on-failure
+
+[Install]
+WantedBy=multi-user.target
+EOF
+    if command -v ufw >/dev/null && LC_ALL=C ufw status | grep -q '^Status: active'; then
+        ufw allow 80/tcp || exit 1
+    fi
+    systemctl daemon-reload && systemctl enable --now translate.service
+    exit $?
+fi
 
 # 下载启动文件
 cd /mnt/service/

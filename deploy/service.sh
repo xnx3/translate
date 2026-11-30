@@ -11,34 +11,29 @@ fi
 
 . /etc/os-release
 if [ "$ID" = ubuntu ]; then
-    # Ubuntu 使用发行版提供的 Redis。dmidecode 用于读取机器码。
+    # dmidecode 用于读取机器码，curl 和 sudo 供 hosts.sh 使用。
     if [ ! -d /run/systemd/system ]; then
         echo "请在运行 systemd 的 Ubuntu 系统中执行安装脚本。" >&2
         exit 1
     fi
-    apt-get update && apt-get install -y ca-certificates wget tar xz-utils dmidecode redis-server || exit 1
-    systemctl enable --now redis-server.service || exit 1
+    apt-get update && apt-get install -y ca-certificates curl sudo wget tar xz-utils dmidecode || exit 1
 else
-    yum -y install unzip
     if ! command -v tar >/dev/null || ! command -v xz >/dev/null; then
         yum -y install tar xz || exit 1
     fi
-
-    # 校验 down.zvo.cn 下载源，沿用 CentOS 的 DNS 和 Redis 安装方式。
+    # CentOS 沿用原有的下载域名清理步骤，避免上次安装留下的 IP 影响探测。
     sed -i '/[[:space:]]down\.zvo\.cn$/d' /etc/hosts
-    wget https://gitee.com/HuaweiCloudDeveloper/huaweicloud-solution-build-wangmarketcms/raw/master/shell/hosts.sh -O ~/hosts.sh && chmod -R 777 ~/hosts.sh && sh ~/hosts.sh
-    rm -rf ~/hosts.sh
-    yum -y install nscd
-    service nscd restart
-
-    wget https://gitee.com/HuaweiCloudDeveloper/huaweicloud-solution-build-wangmarketcms/raw/master/shell/redis_no_install.sh -O ~/redis.sh && chmod -R 777 ~/redis.sh && sh ~/redis.sh
-    rm -rf ~/redis.sh
 fi
 
 # 在程序目录下临时解包。下载或解包失败时保留已有程序，成功后在同一文件系统内替换。
 mkdir -p /mnt/service/bin || exit 1
 install_dir=$(mktemp -d /mnt/service/bin/.install.XXXXXX) || exit 1
 trap 'rm -rf -- "$install_dir"' EXIT
+
+# 两种系统共用辅助脚本，由辅助脚本检测系统并处理下载源和 Redis。
+wget -O "$install_dir/hosts.sh" https://gitee.com/HuaweiCloudDeveloper/huaweicloud-solution-build-wangmarketcms/raw/master/shell/hosts.sh && bash "$install_dir/hosts.sh" || exit 1
+wget -O "$install_dir/redis.sh" https://gitee.com/HuaweiCloudDeveloper/huaweicloud-solution-build-wangmarketcms/raw/master/shell/redis_no_install.sh && sh "$install_dir/redis.sh" || exit 1
+
 archive="$install_dir/translate-service-linux-x86_64.tar.xz"
 binary="$install_dir/bin/translate.service"
 echo "正在下载 x86_64 版 translate.service"
@@ -66,8 +61,8 @@ if [ "$ID" = ubuntu ]; then
     cat > /etc/systemd/system/translate.service <<'EOF' || exit 1
 [Unit]
 Description=Translate Service
-Wants=redis-server.service
-After=network.target redis-server.service
+Wants=wangmarket-redis.service
+After=network.target wangmarket-redis.service
 
 [Service]
 WorkingDirectory=/mnt/service

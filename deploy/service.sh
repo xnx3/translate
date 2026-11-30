@@ -79,9 +79,10 @@ EOF
     exit $?
 fi
 
-# 下载启动文件
+# 启动文件下载成功且非空后，才能加入开机自启动。
 cd /mnt/service/
-wget http://down.zvo.cn/translate/translate.service/start.sh -O /mnt/service/start.sh
+wget http://down.zvo.cn/translate/translate.service/start.sh -O /mnt/service/start.sh || exit 1
+[ -s /mnt/service/start.sh ] || exit 1
 chmod -R 777 /mnt/service/start.sh
 
 # 加入开机自启动

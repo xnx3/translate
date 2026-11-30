@@ -27,12 +27,12 @@
    var head = document.getElementsByTagName('head')[0];
    var script = document.createElement('script');
    script.type = 'text/javascript';
-   script.src = 'https://zvo.cn';
+   script.src = 'https://res.zvo.cn/translate/inspector_v2.js';
    head.appendChild(script);
    ```
 4. В левом верхнем углу страницы появится меню выбора языка.
 
-**Онлайн-демо:** http://zvo.cn
+**Онлайн-демо:** https://res.zvo.cn/translate/demo.html
 
 ---
 
@@ -41,22 +41,22 @@
 Добавьте следующий код в конец вашей HTML-страницы перед закрывающим тегом `</html>`:
 
 ```html
-<script src="https://zvo.cn"></script>
+<script src="https://res.zvo.cn/translate/translate.js"></script>
 <script>
     // Указываем исходный язык страницы (если не задавать, определится автоматически)
-    translate.language.setLocal('russian'); 
-    // Выбираем канал машинного перевода (подробнее: http://zvo.cn)
-    translate.service.use('client.edge'); 
-    // Включаем отслеживание динамически добавляемых элементов (для SPA / AJAX)
-    translate.listener.start(); 
+    translate.language.setLocal('russian');
+    // Выбираем канал машинного перевода (подробнее: https://translate.zvo.cn/545867.html)
+    translate.service.use('client.edge');
+    // Включаем отслеживание изменений DOM
+    translate.listener.start();
     // Инициализируем и запускаем перевод
-    translate.execute(); 
+    translate.execute();
 </script>
 ```
 
 ### Примеры интеграции с популярными фреймворками
-* **Vue:** [Vue 2 Demo](https://gitee.com)
-* **React:** [React 18 Demo](https://gitee.com)
+* **Vue:** [Vue 2 Demo](https://lruihao.github.io/vue-el-demo/#/translate-js)
+* **React:** [React 18 Demo](https://tatsukimengchen.github.io/react-translate-js-demo/)
 * **UniApp:** [Документация и Demo](uniapp.md)
 
 ---
@@ -70,7 +70,7 @@
   * перевод только указанных элементов;
   * игнорирование элементов по `id`, `class`, HTML-тегу или регулярному выражению;
   * перевод атрибутов тегов (например, для компонентов Vue/Element).
-* **Работа с динамическим контентом:** автоматический перехват изменений DOM (Vue, React) и завершённых AJAX/Fetch-запросов.
+* **Работа с динамическим контентом:** `translate.listener.start()` отслеживает изменения DOM (Vue, React). Для запуска перевода после завершения AJAX/Fetch-запросов используется `translate.request.listener.start()`.
 * **Устранение мерцания при загрузке:** скрытие исходного текста до завершения перевода, чтобы пользователь сразу видел переведённую страницу.
 * **События жизненного цикла:** хуки до отправки запроса к API и после завершения рендеринга перевода в DOM.
 * **Собственный бэкенд перевода:** возможность подключить свой API-шлюз или локально развёрнутые LLM (Qwen3, GLM, DeepSeek и др.) через `translate.service.use`.
@@ -82,15 +82,15 @@
 * **Браузерное расширение:** готовый шаблон плагина для браузера с возможностью кастомизации под свой бренд.
 * **HTML Translation API:** серверный перевод сырого HTML-кода с сохранением структуры документа.
 * **Приватный сервер перевода (On-Premise):** разворачивается на Linux, поддерживает кэширование в памяти, многопоточность и подключение локальных нейросетей.
-* **Модель `translate100`:** компактная seq2seq-модель на Hugging Face ([xnx3/translate100](https://huggingface.co)), способная работать на слабом железе (1 CPU / 2 ГБ RAM) полностью офлайн.
+* **Модель `translate100`:** компактная seq2seq-модель на Hugging Face ([xnx3/translate100](https://huggingface.co/xnx3/translate100)), способная работать на слабом железе (1 CPU / 2 ГБ RAM) полностью офлайн.
 
 ---
 
 ## Контакты автора
 
-* **GitHub:** https://github.com
-* **Gitee:** https://gitee.com
-* **X (Twitter):** https://x.com
+* **GitHub:** https://github.com/xnx3/translate
+* **Gitee:** https://gitee.com/mail_osc/translate
+* **X (Twitter):** https://x.com/leimingguan
 * **Email:** 921153866@qq.com
 
 ## Лицензия

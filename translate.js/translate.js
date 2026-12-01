@@ -14,7 +14,7 @@ var translate = {
 	 * 格式：major.minor.patch.date
 	 */
 	// AUTO_VERSION_START
-	version: '4.1.63.20261128',
+	version: '4.2.0.20261201',
 	
 	/*js translate.config start*/
 	/*

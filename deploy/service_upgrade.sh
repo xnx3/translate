@@ -44,14 +44,12 @@ fi
 # 免得结束不掉在结束一次
 pkill translate.service
 
-# 删除
-echo "删除 translate.service"
-rm -rf /mnt/service/bin/translate.service
-
-# 启动 tcdn
 echo "下载最新 translate.service ..."
 
-wget http://down.zvo.cn/translate/translate.service/linux_x86_64/translate.service -O /mnt/service/bin/translate.service
+archive=$(mktemp) || exit 1
+trap 'rm -f -- "$archive"' EXIT
+wget -O "$archive" https://down.zvo.cn/translate/translate.service/linux_x86_64/translate-service-linux-x86_64.tar.xz || exit 1
+tar -xJf "$archive" -C /mnt/service bin/translate.service || exit 1
 
 # ip2region.xdb
 # 定义文件路径

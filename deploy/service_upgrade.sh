@@ -1,7 +1,27 @@
 #!/bin/bash
 #
-# wget https://gitee.com/mail_osc/translate/raw/master/deploy/service_upgrade.sh -O ~/upgrade.sh && chmod -R 777 ~/upgrade.sh && sh ~/upgrade.sh
+# wget https://gitee.com/mail_osc/translate/raw/master/deploy/service_upgrade.sh -O ~/upgrade.sh && bash ~/upgrade.sh
 #
+
+. /etc/os-release || exit 1
+
+TCDN_EXEC="/mnt/service/bin/translate.service"
+
+update_binary() {
+    echo "下载最新 translate.service ..."
+    archive=$(mktemp) || exit 1
+    trap 'rm -f -- "$archive"' EXIT
+    wget -O "$archive" https://down.zvo.cn/translate/translate.service/linux_x86_64/translate-service-linux-x86_64.tar.xz || exit 1
+    tar -xJf "$archive" -C /mnt/service bin/translate.service || exit 1
+    chmod -R 777 "$TCDN_EXEC"
+}
+
+if [ "$ID" = ubuntu ]; then
+    systemctl stop translate.service || exit 1
+    update_binary || exit 1
+    systemctl start translate.service && systemctl is-active translate.service
+    exit $?
+fi
 
 # 删除所有 down.zvo.cn 的条目
 sed -i '/[[:space:]]down\.zvo\.cn$/d' /etc/hosts
@@ -10,8 +30,6 @@ sed -i '/[[:space:]]down\.zvo\.cn$/d' /etc/hosts
 service nscd restart
 systemctl restart network
 
-# 设置 tcdn 可执行文件的路径
-TCDN_EXEC="/mnt/service/bin/translate.service"
 LOG_FILE="/mnt/service/logs/translate.service.log"
 
 echo "更新 translate.service 到最新版本..."
@@ -44,15 +62,7 @@ fi
 # 免得结束不掉在结束一次
 pkill translate.service
 
-echo "下载最新 translate.service ..."
-
-archive=$(mktemp) || exit 1
-trap 'rm -f -- "$archive"' EXIT
-wget -O "$archive" https://down.zvo.cn/translate/translate.service/linux_x86_64/translate-service-linux-x86_64.tar.xz || exit 1
-tar -xJf "$archive" -C /mnt/service bin/translate.service || exit 1
-
-# 赋予 tcdn 可执行文件权限
-chmod -R 777 $TCDN_EXEC
+update_binary || exit 1
 
 nohup $TCDN_EXEC > $LOG_FILE 2>&1 &
 

@@ -51,18 +51,6 @@ trap 'rm -f -- "$archive"' EXIT
 wget -O "$archive" https://down.zvo.cn/translate/translate.service/linux_x86_64/translate-service-linux-x86_64.tar.xz || exit 1
 tar -xJf "$archive" -C /mnt/service bin/translate.service || exit 1
 
-# ip2region.xdb
-# 定义文件路径
-IP_FILE="/mnt/service/bin/ip2region.xdb"
-# 判断文件是否存在
-if [ ! -f "$IP_FILE" ]; then
-    echo "文件 $IP_FILE 不存在，开始下载..."
-    wget http://down.zvo.cn/translate/translate.service/ip2region.xdb -O "$IP_FILE"
-else
-    echo "文件 $IP_FILE 已存在，跳过"
-fi
-
-
 # 赋予 tcdn 可执行文件权限
 chmod -R 777 $TCDN_EXEC
 

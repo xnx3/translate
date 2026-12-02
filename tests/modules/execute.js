@@ -266,20 +266,27 @@ require('../helpers/module')(__filename, [
     }
   },
   {
-    remark: '禁用翻译接口时仍完成节点扫描和生命周期，原文不被伪造译文覆盖',
+    remark: '禁用翻译接口时只警告未命中的词条，保留原文并完成生命周期',
     test: function () {
       translate.selectLanguageTag.show = false;
       translate.language.setLocal('chinese_simplified');
       translate.to = 'english';
       translate.request.api.translate = '';
-      const element = document.createElement('p');
-      element.textContent = '你好世界';
-      document.body.append(element);
+      translate.whole.enableAll();
+      translate.offline.append('english', '你好=Hello');
+      document.body.innerHTML = '<p>你好</p><p>你好世界</p><p>你好世界</p><p>动态内容</p><p>Already English</p>';
+      const paragraphs = Array.from(document.querySelectorAll('p'));
+      const logs = [];
+      translate.log = message => logs.push(message);
       let finalData;
       translate.lifecycle.execute.finally.push(function (data) { finalData = data; });
-      translate.execute(element);
-      return finalData.state === 16 && translate.state === 0 && element.textContent === '你好世界' &&
-        translate.node.get(element.firstChild).originalText === '你好世界' && translate.executeNumber === 1;
+      translate.execute(paragraphs);
+      const warnings = logs.filter(message => typeof message === 'string' && message.includes('离线词典未命中'));
+      return finalData.state === 16 && translate.state === 0 && translate.executeNumber === 1 &&
+        JSON.stringify(paragraphs.map(element => element.textContent)) === '["Hello","你好世界","你好世界","动态内容","Already English"]' &&
+        translate.node.get(paragraphs[1].firstChild).originalText === '你好世界' &&
+        warnings.length === 1 && warnings[0].includes('警告：离线词典未命中（目标语种 english）') &&
+        JSON.stringify(JSON.parse(warnings[0].split('\n')[1]).sort()) === '["你好世界","动态内容"]';
     }
   },
   {
@@ -1314,10 +1321,13 @@ require('../helpers/module')(__filename, [
       translate.group.addElements(root);
       const first = root.firstChild, second = root.lastChild.firstChild;
       let requests = 0;
+      const logs = [];
+      translate.log = message => logs.push(message);
       translate.lifecycle.execute.translateNetworkBefore.push(() => { requests++; });
       translate.execute(root);
       const batch = Object.values(translate.nodeQueue).find(item => item.scan?.snapshots.has(first));
-      return requests === 0 && translate.state === 0 && first.nodeValue === 'Hello world\u00a0' && second.nodeValue === 'Title' &&
+      const warned = logs.some(message => typeof message === 'string' && message.includes('离线词典未命中'));
+      return requests === 0 && !warned && translate.state === 0 && first.nodeValue === 'Hello world\u00a0' && second.nodeValue === 'Title' &&
         batch.scan.snapshots.get(first).text === '你好世界' && batch.scan.snapshots.get(second).text === '标题' &&
         batch.scan.scopes.some(scope => scope.root === root && scope.complete === true);
     }

@@ -14,7 +14,7 @@ var translate = {
 	 * 格式：major.minor.patch.date
 	 */
 	// AUTO_VERSION_START
-	version: '4.2.0.20261201',
+	version: '4.2.1.20261202',
 	
 	/*js translate.config start*/
 	/*
@@ -5131,7 +5131,17 @@ var translate = {
 		//return;
 
 		if(typeof(translate.request.api.translate) != 'string' || translate.request.api.translate == null || translate.request.api.translate.length < 1){
-			//用户已经设置了不掉翻译接口进行翻译
+			// 翻译接口已关闭，报告本轮查不到本地译文的词条。
+			var missingTexts = new Set();
+			Object.keys(translateTextArray).forEach(function(lang){
+				if(lang !== translate.to){
+					translateTextArray[lang].forEach(function(text){ missingTexts.add(text); });
+				}
+			});
+			if(missingTexts.size > 0){
+				translate.log('[translate.js] 警告：离线词典未命中（目标语种 '+translate.to+'）。请通过 translate.offline.append() 补充以下词条。\n'
+					+ JSON.stringify(Array.from(missingTexts)));
+			}
 			translate.state = 0;
 			
 			//生命周期触发事件
@@ -12437,7 +12447,8 @@ var translate = {
 
 			//还有需要进行通过API接口进行翻译的文本，需要调用翻译接口
 			if(typeof(translate.request.api.translate) != 'string' || translate.request.api.translate == null || translate.request.api.translate.length < 1){
-				//用户已经设置了不掉翻译接口进行翻译
+				translate.log('[translate.js] 警告：离线词典未命中（目标语种 '+to+'）。请通过 translate.offline.append() 补充以下词条。\n'
+					+ JSON.stringify(Array.from(new Set(apiTranslateText))));
 				return;
 			}
 

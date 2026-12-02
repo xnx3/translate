@@ -48,11 +48,15 @@ require('../helpers/module')(__filename, [
     translate.request.translateText([], function (data) { result = data; });
     return calls === 0 && result.result === 1 && result.text.length === 0;
   } },
-  { remark: '关闭翻译 API 后对未缓存文本不发送请求或伪造成功', test: function () {
+  { remark: '关闭翻译 API 后警告未命中的词条，不发送请求或伪造成功', test: function () {
     var calls = 0, success = 0;
+    const logs = [];
+    translate.log = message => logs.push(message);
     translate.request.api.translate = ''; translate.request.post = function () { calls++; };
-    translate.request.translateText('未缓存的内容', function () { success++; });
-    return calls === 0 && success === 0;
+    translate.offline.append('english', '甲=A');
+    translate.request.translateText({ to: 'english', texts: ['甲', '乙', '乙', '丙'] }, function () { success++; });
+    return calls === 0 && success === 0 && logs.length === 1 &&
+      logs[0].includes('警告：离线词典未命中（目标语种 english）') && logs[0].endsWith('\n["乙","丙"]');
   } },
   { remark: '请求异常原样转交失败回调，不调用成功回调', test: function () {
     var success = 0, received, xhr = { status: 503 };

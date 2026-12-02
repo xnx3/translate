@@ -3,7 +3,12 @@
 # wget https://gitee.com/mail_osc/translate/raw/master/deploy/service_upgrade.sh -O ~/upgrade.sh && bash ~/upgrade.sh
 #
 
-. /etc/os-release || exit 1
+ID=
+if [ -r /etc/os-release ]; then
+    . /etc/os-release || exit 1
+elif [ -r /usr/lib/os-release ]; then
+    . /usr/lib/os-release || exit 1
+fi
 
 TCDN_EXEC="/mnt/service/bin/translate.service"
 
@@ -23,12 +28,11 @@ if [ "$ID" = ubuntu ]; then
     exit $?
 fi
 
-# 删除所有 down.zvo.cn 的条目
+# 清理旧的下载域名映射，有 nscd 缓存时只刷新 hosts 缓存。
 sed -i '/[[:space:]]down\.zvo\.cn$/d' /etc/hosts
-# 添加新的记录
-# echo "125.208.20.35 down.zvo.cn" >> /etc/hosts
-service nscd restart
-systemctl restart network
+if command -v nscd >/dev/null 2>&1 && pgrep -x nscd >/dev/null 2>&1; then
+    nscd -i hosts
+fi
 
 LOG_FILE="/mnt/service/logs/translate.service.log"
 

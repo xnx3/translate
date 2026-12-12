@@ -14,7 +14,7 @@ var translate = {
 	 * 格式：major.minor.patch.date
 	 */
 	// AUTO_VERSION_START
-	version: '4.2.1.20261202',
+	version: '4.2.1.20261212',
 	
 	/*js translate.config start*/
 	/*
@@ -109,7 +109,7 @@ var translate = {
 			};
 			request = {
 				api:{
-					// 指定翻译服务接口 https://translate.zvo.cn/4068.html   translate.request.setHost(['https://api.translate.zvo.cn/','https://api2.translate.zvo.cn/']);
+					// 指定翻译服务接口 https://translate.zvo.cn/4068.html   translate.request.setHost(['https://api-translate.zvo.cn/','https://api2.translate.zvo.cn/']);
 					// 这里数据同步的是 translate.request.api.host
 					host:[],
 					// 获取支持的语种列表接口， 可以设置两种形态。
@@ -472,7 +472,7 @@ var translate = {
 		/* 
 			支持哪些语言切换
 			v1.x 版本包括：de,hi,lt,hr,lv,ht,hu,zh-CN,hy,uk,mg,id,ur,mk,ml,mn,af,mr,uz,ms,el,mt,is,it,my,es,et,eu,ar,pt-PT,ja,ne,az,fa,ro,nl,en-GB,no,be,fi,ru,bg,fr,bs,sd,se,si,sk,sl,ga,sn,so,gd,ca,sq,sr,kk,st,km,kn,sv,ko,sw,gl,zh-TW,pt-BR,co,ta,gu,ky,cs,pa,te,tg,th,la,cy,pl,da,tr 
-			v2.x 版本根据后端翻译服务不同，支持的语言也不同。具体支持哪些，可通过 http://api.translate.zvo.cn/doc/language.json.html 获取 （如果您私有部署的，将请求域名换为您自己私有部署的域名）
+			v2.x 版本根据后端翻译服务不同，支持的语言也不同。具体支持哪些，可通过 http://api-translate.zvo.cn/doc/language.json.html 获取 （如果您私有部署的，将请求域名换为您自己私有部署的域名）
 		*/
 		languages:'',
 		alreadyRender:false, //当前是否已渲染过了 true为是 v2.2增加
@@ -8397,7 +8397,7 @@ var translate = {
 			设置方式为：  translate.language.translateLanguagesRange = ['chinese_simplified','chinese_traditional']
 		*/
 		translateLanguagesRange: [], 
-		//传入语种。具体可传入哪些参考： http://api.translate.zvo.cn/doc/language.json.html
+		//传入语种。具体可传入哪些参考： http://api-translate.zvo.cn/doc/language.json.html
 		setLocal:function(languageName){
 			//translate.setUseVersion2(); //Set to use v2.x version
 			translate.useVersion = 'v2';
@@ -10779,11 +10779,11 @@ var translate = {
 		},
 		/*
 			对输入的文本 text 进行判断，判断它里面是否有url存在。如果有url存在，对其进行截取，将url跟非url进行截取处理。
-			比如传入 “这个示例：https://www.ungm.org/Public/Notice/261001，其他得示例是 http://api.translate.zvo.cn 我呢”
+			比如传入 “这个示例：https://www.ungm.org/Public/Notice/261001，其他得示例是 http://api-translate.zvo.cn 我呢”
 			那么返回的截取结果为：
 			{
 				"https://www.ungm.org/Public/Notice/261001":"1",
-				"http://api.translate.zvo.cn":"1",
+				"http://api-translate.zvo.cn":"1",
 				"，其他得示例是 ":"0",
 				"这个示例：":"0"
 				" 我呢":"0"
@@ -10940,7 +10940,7 @@ var translate = {
 
 					if(serviceName.toLowerCase() == 'giteeai'){
 						//设定翻译接口为GiteeAI的
-						translate.request.api.host=['https://giteeai.zvo.cn/','https://deutsch.enterprise.api.translate.zvo.cn:1000/','https://api.translate.zvo.cn:1000/', 'https://america.api.translate.zvo.cn:1000/'];
+						translate.request.api.host=['https://giteeai.zvo.cn/','https://deutsch.enterprise.api.translate.zvo.cn:1000/','https://api-translate.zvo.cn:1000/', 'https://america.api.translate.zvo.cn:1000/'];
 						return;
 					}
 					if(serviceName.toLowerCase() == 'siliconflow'){
@@ -11106,10 +11106,10 @@ var translate = {
 			/**
 			 * 翻译接口请求的域名主机 host
 			 * 格式注意前面要带上协议如 https:// 域名后要加 /
-			 * v2.8.2 增加数组形态，如 ['https://api.translate.zvo.cn/','xxxxx'] 
+			 * v2.8.2 增加数组形态，如 ['https://api-translate.zvo.cn/','xxxxx']
 			 */
-			//host:'https://api.translate.zvo.cn/',
-			host:['https://api.translate.zvo.cn/','https://america.api.translate.zvo.cn/'],
+			//host:'https://api-translate.zvo.cn/',
+			host:['https://api-translate.zvo.cn/','https://america.api.translate.zvo.cn/'],
 			//host的备用接口，格式同host，可以填写多个，只不过这里是数组格式。只有当主 host 无法连通时，才会采用备host来提供访问。如果为空也就是 [] 则是不采用备方案。
 			//backupHost:['',''],
 			language:'language.json', //获取支持的语种列表接口
@@ -11651,7 +11651,7 @@ var translate = {
 		/*
 			v3.18.35.20250920 增加
 		
-			hosts: 主机域名数组，数组形式，可传入多个主机，传入格式如 ['https://api.translate.zvo.cn/','https://api2.translate.zvo.cn/'] 一定注意最后还有个 /
+			hosts: 主机域名数组，数组形式，可传入多个主机，传入格式如 ['https://api-translate.zvo.cn/','https://api2.translate.zvo.cn/'] 一定注意最后还有个 /
 					其中数组的第一个将被优先使用，第一个是主的，可靠性要更高的
 		*/
 		setHost:function(hosts){
@@ -12932,7 +12932,7 @@ var translate = {
 		srcHistory:null,
 		/* 要替换的图片队列，数组形态，其中某个数组的：
 			key："/uploads/allimg/160721/2-160H11URA25-lp.jpg"; //旧图片，也就是原网站本身的图片。也可以绝对路径，会自动匹配 img src 的值，匹配时会进行完全匹配
-			value："https://xxx.com/abc_{language}.jpg" //新图片，要被替换为的新图片。新图片路径需要为绝对路径，能直接访问到的。其中 {language} 会自动替换为当前要显示的语种。比如你要将你中文网站翻译为繁体中文，那这里会自动替换为：https://xxx.com/abc_chinese_traditional.jpg  有关{language}的取值，可查阅 http://api.translate.zvo.cn/doc/language.json.html 其中的语言标识id便是
+			value："https://xxx.com/abc_{language}.jpg" //新图片，要被替换为的新图片。新图片路径需要为绝对路径，能直接访问到的。其中 {language} 会自动替换为当前要显示的语种。比如你要将你中文网站翻译为繁体中文，那这里会自动替换为：https://xxx.com/abc_chinese_traditional.jpg  有关{language}的取值，可查阅 http://api-translate.zvo.cn/doc/language.json.html 其中的语言标识id便是
 		*/
 		queues:[], 
 		
@@ -12947,7 +12947,7 @@ var translate = {
 			
 			参数说明：
 			key  //旧图片，也就是原网站本身的图片。也可以绝对路径，会自动匹配 img src 的值，匹配时会进行完全匹配
-			value //新图片，要被替换为的新图片。新图片路径需要为绝对路径，能直接访问到的。其中 {language} 会自动替换为当前要显示的语种。比如你要将你中文网站翻译为繁体中文，那这里会自动替换为：https://xxx.com/abc_chinese_traditional.jpg  有关{language}的取值，可查阅 http://api.translate.zvo.cn/doc/language.json.html 其中的语言标识id便是
+			value //新图片，要被替换为的新图片。新图片路径需要为绝对路径，能直接访问到的。其中 {language} 会自动替换为当前要显示的语种。比如你要将你中文网站翻译为繁体中文，那这里会自动替换为：https://xxx.com/abc_chinese_traditional.jpg  有关{language}的取值，可查阅 http://api-translate.zvo.cn/doc/language.json.html 其中的语言标识id便是
 		*/
 		add:function(queueArray){
 			/*
@@ -13293,7 +13293,7 @@ var translate = {
 
 			//主节点额外权重降低，更追求响应速度
 			translate.request.speedDetectionControl.hostMasterNodeCutTime = 300; 
-			translate.request.api.host=['https://america-enterprise-api-translate.zvo.cn/','https://beijing.enterprise.api.translate.zvo.cn/','https://deutsch.enterprise.api.translate.zvo.cn/', 'https://america.api.translate.zvo.cn:666/', 'https://api.translate.zvo.cn:666/', 'https://api.translate.zvo.cn:888/'];
+			translate.request.api.host=['https://america-enterprise-api-translate.zvo.cn/','https://beijing.enterprise.api.translate.zvo.cn/','https://deutsch.enterprise.api.translate.zvo.cn/', 'https://america.api.translate.zvo.cn:666/', 'https://api-translate.zvo.cn:666/', 'https://api-translate.zvo.cn:888/'];
 			
 			if(translate.service.name == 'client.edge'){
 				translate.service.name = 'translate.service';
